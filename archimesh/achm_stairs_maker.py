@@ -118,6 +118,12 @@ class ARCHIMESH_OT_Stairs(Operator):
             description="Create default materials for Cycles render",
             default=True,
             )
+    rotation_z: FloatProperty(
+            name="Rotation",
+            description="Rotation around Z axis",
+            default=0.0,
+            subtype='ANGLE'
+            )
 
     # -----------------------------------------------------
     # Draw (create UI interface)
@@ -160,6 +166,9 @@ class ARCHIMESH_OT_Stairs(Operator):
             row.prop(self, 'front_gap')
             if self.model == "1":
                 row.prop(self, 'side_gap')
+            box = layout.box()
+            row = box.row()
+            row.prop(self, 'rotation_z')
 
             box = layout.box()
             if not context.scene.render.engine in {'CYCLES', 'BLENDER_EEVEE'}:
@@ -201,6 +210,7 @@ def create_stairs_mesh(self):
     mydata = create_stairs(self, "Stairs")
     mystairs = mydata[0]
     mystairs.select_set(True)
+    mystairs.rotation_euler[2] = self.rotation_z
     bpy.context.view_layer.objects.active = mystairs
     remove_doubles(mystairs)
     set_normals(mystairs)
